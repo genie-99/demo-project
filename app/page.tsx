@@ -3,8 +3,7 @@
 import { useState } from "react";
 import Papa from "papaparse";
 import type { Analysis } from "@/lib/schema";
-
-type Row = { time: string; sender: string; message: string };
+import { buildTranscript, toChatRows, type ChatRow } from "@/lib/chat";
 
 const PRIORITY_STYLE = {
   high: "bg-red-100 text-red-700",
@@ -14,7 +13,7 @@ const PRIORITY_STYLE = {
 
 export default function Home() {
   const [fileName, setFileName] = useState("");
-  const [rows, setRows] = useState<Row[]>([]);
+  const [rows, setRows] = useState<ChatRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<Analysis | null>(null);
@@ -26,11 +25,7 @@ export default function Home() {
     Papa.parse<string[]>(file, {
       skipEmptyLines: true,
       complete: ({ data }) => {
-        // 첫 줄은 헤더, 컬럼 이름과 상관없이 1~3번째 컬럼을 시간/보낸사람/메시지로 사용
-        const parsed = data
-          .slice(1)
-          .filter((r) => r.length >= 3)
-          .map(([time, sender, ...rest]) => ({ time, sender, message: rest.join(",") }));
+        const parsed = toChatRows(data);
         setRows(parsed);
         if (parsed.length === 0) setError("메시지를 찾지 못했어요. CSV 형식을 확인해주세요.");
       },
@@ -42,7 +37,7 @@ export default function Home() {
     setLoading(true);
     setError("");
     setResult(null);
-    const transcript = rows.map((r) => `[${r.time}] ${r.sender}: ${r.message}`).join("\n");
+    const transcript = buildTranscript(rows);
     try {
       const res = await fetch("/api/analyze", {
         method: "POST",

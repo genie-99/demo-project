@@ -12,7 +12,7 @@ argument-hint: "[csv 경로 — 기본값 sample/chat.csv]"
    없으면 중단하고 `.env`에 키를 넣으라고 안내.
 
 2. **요청 본문 생성** — `app/page.tsx`와 같은 파싱 로직. CSV 경로는 `$ARGUMENTS`, 비어 있으면 `sample/chat.csv`:
-   `node .claude/skills/smoke-analyze/build-body.mjs <csv> <scratch>/body.json`
+   `node --no-warnings .claude/skills/smoke-analyze/build-body.mjs <csv> <scratch>/body.json`
    `rows=0`이면 CSV 형식(헤더 + `시간,보낸사람,메시지` 3열, UTF-8) 문제로 보고 중단.
 
 3. **dev 서버 확보**:

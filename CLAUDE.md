@@ -6,7 +6,9 @@ API(`app/api/`, OpenAI 호출, `lib/schema.ts`) 관련 지침: @app/api/CLAUDE.m
 
 ## 검증
 
-- 코드 수정 후: `npm run lint && npx tsc --noEmit` (테스트 프레임워크 없음)
+- 코드 수정 후: `npm run lint && npx tsc --noEmit && npm test`
+- 테스트는 Vitest(node 환경), 순수 로직만 대상: CSV 행 변환·transcript 생성은 `lib/chat.ts` + `lib/chat.test.ts`. 이 로직은 `page.tsx`에 다시 인라인하지 말 것 (smoke skill 스크립트도 import함)
+- Vitest는 4.x 유지 — 5.x는 `@types/node` ≥22를 요구해 현재 `^20`과 충돌
 - `.next/`가 없는 새 클론에서는 `tsc` 전에 `npx next typegen` 실행 — `LayoutProps<"/">` 같은 전역 타입이 `.next/types`에 생성됨
 
 ## 구조

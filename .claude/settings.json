@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path // .tool_response.filePath // empty'); case \"$f\" in \"$CLAUDE_PROJECT_DIR\"/*.ts|\"$CLAUDE_PROJECT_DIR\"/*.tsx|\"$CLAUDE_PROJECT_DIR\"/*.js|\"$CLAUDE_PROJECT_DIR\"/*.jsx|\"$CLAUDE_PROJECT_DIR\"/*.mjs|\"$CLAUDE_PROJECT_DIR\"/*.cjs) ;; *) exit 0 ;; esac; [ -f \"$f\" ] || exit 0; cd \"$CLAUDE_PROJECT_DIR\" || exit 0; [ -x node_modules/.bin/eslint ] || exit 0; out=$(node_modules/.bin/eslint --no-warn-ignored \"$f\" 2>&1) || { printf 'ESLint errors in %s - fix them:\\n%s\\n' \"$f\" \"$out\" >&2; exit 2; }",
+            "timeout": 60,
+            "statusMessage": "ESLint 검사 중..."
+          }
+        ]
+      }
+    ]
+  }
+}

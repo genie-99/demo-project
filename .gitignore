@@ -40,3 +40,6 @@ Thumbs.db
 next-env.d.ts
 *.tsbuildinfo
 .vercel
+
+# 로컬 dev 서버 상태·로그 (scripts/dev.sh)
+.dev-server.*

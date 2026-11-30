@@ -15,16 +15,15 @@ argument-hint: "[csv 경로 — 기본값 sample/chat.csv]"
    `node --no-warnings .claude/skills/smoke-analyze/build-body.mjs <csv> <scratch>/body.json`
    `rows=0`이면 CSV 형식(헤더 + `시간,보낸사람,메시지` 3열, UTF-8) 문제로 보고 중단.
 
-3. **dev 서버 확보**:
-   - `curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/` 가 응답하면 기존 서버 사용.
-   - 아니면 `npm run dev`를 백그라운드로 실행하고, 출력에서 실제 포트를 확인한 뒤
-     `curl -s -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://localhost:<port>/` 로 준비될 때까지 대기. 직접 띄운 서버는 마지막에 종료.
+3. **dev 서버 확보**: `scripts/dev.sh status`로 이미 떠 있었는지 기록한 뒤 `scripts/dev.sh start` (실제 호출 모드, 떠 있으면 재사용).
+   mock 서버가 떠 있어 거부되면 중단하고 사용자에게 `scripts/dev.sh stop` 후 다시 실행하라고 안내. 이 skill이 직접 띄운 서버만 마지막에 `scripts/dev.sh stop`으로 종료.
 
 4. **호출** (보통 수십 초 걸림):
-   `curl -s -o <scratch>/res.json -w 'status=%{http_code} time=%{time_total}s\n' -X POST -H 'Content-Type: application/json' --data @<scratch>/body.json --max-time 180 http://localhost:<port>/api/analyze`
+   `curl -s -D <scratch>/headers.txt -o <scratch>/res.json -w 'status=%{http_code} time=%{time_total}s\n' -X POST -H 'Content-Type: application/json' --data @<scratch>/body.json --max-time 180 http://localhost:3000/api/analyze`
+   `headers.txt`에 `x-analyze-mock`이 있으면 실제 호출이 아니므로 SCHEMA 결과와 상관없이 실패로 보고.
 
 5. **검증**:
-   - 200이 아니면 `res.json`의 `{ error }`와 상태 코드를 보고 (500 키 누락/잘못됨, 429 한도·크레딧, 502 OpenAI 오류·파싱 실패). dev 서버 로그도 확인.
+   - 200이 아니면 `res.json`의 `{ error }`와 상태 코드를 보고 (500 키 누락/잘못됨, 429 한도·크레딧, 502 OpenAI 오류·파싱 실패). dev 서버 로그(`.dev-server.log`, 외부에서 띄운 서버면 그 터미널)도 확인.
    - 200이면 `node --no-warnings .claude/skills/smoke-analyze/validate.mjs <scratch>/res.json` 실행.
 
 6. **보고**: 상태 코드, 응답 시간, `SCHEMA OK/FAIL`, 토픽·액션 아이템·멤버 수, 요약 첫 문장, 그리고 액션 아이템이 실제 대화에 근거하는지 한 줄 소견.

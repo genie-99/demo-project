@@ -1,4 +1,14 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(npm run verify)",
+      "Bash(npm run doctor)",
+      "Bash(npm test)",
+      "Bash(scripts/dev.sh start)",
+      "Bash(scripts/dev.sh mock)",
+      "Bash(scripts/dev.sh status)"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {
